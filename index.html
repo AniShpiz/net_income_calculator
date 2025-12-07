@@ -1,15 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Net Income Calculator</title>
+    <title>Israel Net Income Calculator | מחשבון שכר נטו</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <meta name="description" content="Calculate your net income by deducting taxes and other expenses from your gross income. Real-time updates and premium interface.">
+    <meta name="description"
+        content="Calculate your net income in Israel (ILS). Includes credit points and locality tax benefits.">
 </head>
+
 <body>
     <div class="background-blobs">
         <div class="blob blob-1"></div>
@@ -19,69 +22,49 @@
 
     <main class="app-container">
         <header class="app-header">
-            <h1>Net Income Calculator</h1>
-            <p>Calculate your take-home pay with precision.</p>
+            <h1>Israel Net Salary</h1>
+            <p>Calculate your take-home pay (Netto) from Gross (Bruto).</p>
         </header>
 
         <div class="glass-card">
             <div class="calculator-grid">
                 <!-- Inputs Section -->
                 <section class="input-section">
+
+                    <!-- Gross Salary (Mandatory) -->
                     <div class="input-group">
-                        <label for="gross-income">Gross Income</label>
+                        <label for="gross-income">Monthly Gross Salary (Bruto)</label>
                         <div class="input-wrapper">
-                            <span class="currency-symbol">$</span>
-                            <input type="number" id="gross-income" placeholder="0.00" min="0" step="0.01">
+                            <span class="currency-symbol">₪</span>
+                            <input type="number" id="gross-income" placeholder="0" min="0" step="100">
                         </div>
                     </div>
 
+                    <!-- Credit Points (Optional, default 2.5) -->
                     <div class="input-group">
-                        <label for="pay-frequency">Pay Frequency</label>
-                        <select id="pay-frequency">
-                            <option value="annual">Annually</option>
-                            <option value="monthly">Monthly</option>
-                            <option value="biweekly">Bi-Weekly</option>
-                            <option value="weekly">Weekly</option>
-                            <option value="hourly">Hourly</option>
-                        </select>
-                    </div>
-
-                    <!-- Hourly specifics (hidden by default) -->
-                    <div class="input-group hidden" id="hourly-inputs">
-                        <div class="split-inputs">
-                            <div>
-                                <label for="hours-per-week">Hours/Week</label>
-                                <input type="number" id="hours-per-week" value="40" min="1">
-                            </div>
+                        <label for="credit-points">
+                            Credit Points (Zikuy)
+                            <span class="tooltip-icon"
+                                title="Standard resident: 2.25 | Female: +0.5 | Children add points">?</span>
+                        </label>
+                        <div class="input-wrapper counter-wrapper">
+                            <button class="counter-btn" id="dec-points">-</button>
+                            <input type="number" id="credit-points" value="2.25" step="0.25" min="0">
+                            <button class="counter-btn" id="inc-points">+</button>
                         </div>
                     </div>
 
-                    <div class="deductions-container">
-                        <div class="section-header">
-                            <h2>Deductions</h2>
-                            <button id="add-deduction-btn" class="icon-btn" title="Add Deduction">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                                </svg>
-                                Add
-                            </button>
+                    <!-- Locality (Optional, Searchable) -->
+                    <div class="input-group">
+                        <label for="locality-search">Qualifying Locality (Yishuv)</label>
+                        <div class="input-wrapper search-wrapper">
+                            <input type="text" id="locality-search" placeholder="Search for your city/town..."
+                                autocomplete="off">
+                            <div id="locality-dropdown" class="dropdown-list hidden"></div>
                         </div>
-                        <div id="deductions-list" class="deductions-list">
-                            <!-- Template for deduction item -->
-                             <div class="deduction-item default-deduction">
-                                <input type="text" class="deduction-name" value="Tax" placeholder="Name">
-                                <div class="deduction-value-wrapper">
-                                    <input type="number" class="deduction-value" placeholder="0" min="0">
-                                    <select class="deduction-type">
-                                        <option value="percent">%</option>
-                                        <option value="fixed">$</option>
-                                    </select>
-                                </div>
-                                <button class="remove-deduction-btn" disabled>
-                                   <!-- Lock icon for default or styled differently? No, just keep simple removal logic -->
-                                </button>
-                            </div>
+                        <div id="selected-locality-info" class="info-text hidden">
+                            Benefit: <span id="loc-benefit-pct">0</span>% up to ₪<span id="loc-ceiling">0</span>
+                            <button id="clear-locality" class="text-btn">Clear</button>
                         </div>
                     </div>
                 </section>
@@ -90,40 +73,41 @@
                 <section class="results-section">
                     <div class="results-card">
                         <h2>Estimated Net Income</h2>
-                        
+
                         <div class="primary-result">
-                            <span class="period-label">Annually</span>
-                            <span class="amount-display" id="result-annual">$0.00</span>
+                            <span class="period-label">Monthly Netto</span>
+                            <span class="amount-display" id="result-net">₪0</span>
                         </div>
 
                         <div class="breakdown-grid">
                             <div class="breakdown-item">
-                                <span class="label">Monthly</span>
-                                <span class="value" id="result-monthly">$0.00</span>
+                                <span class="label">Income Tax</span>
+                                <span class="value deduction-value" id="val-tax">₪0</span>
                             </div>
                             <div class="breakdown-item">
-                                <span class="label">Bi-Weekly</span>
-                                <span class="value" id="result-biweekly">$0.00</span>
+                                <span class="label">Nat. Insurance</span>
+                                <span class="value deduction-value" id="val-btl">₪0</span>
                             </div>
                             <div class="breakdown-item">
-                                <span class="label">Weekly</span>
-                                <span class="value" id="result-weekly">$0.00</span>
+                                <span class="label">Health Tax</span>
+                                <span class="value deduction-value" id="val-health">₪0</span>
                             </div>
                         </div>
 
                         <div class="visual-breakdown">
                             <div class="progress-bar-container">
                                 <div class="progress-segment income-segment" style="width: 100%"></div>
-                                <div class="progress-segment deduction-segment" id="deduction-bar" style="width: 0%"></div>
+                                <div class="progress-segment deduction-segment" id="deduction-bar" style="width: 0%">
+                                </div>
                             </div>
                             <div class="legend">
                                 <div class="legend-item"><span class="dot income-dot"></span> Net</div>
                                 <div class="legend-item"><span class="dot deduction-dot"></span> Deductions</div>
                             </div>
                         </div>
-                        
+
                         <div class="summary-text" id="summary-text">
-                           Enter your income details to see the breakdown.
+                            Enter your monthly Bruto to see the result.
                         </div>
                     </div>
                 </section>
@@ -132,4 +116,5 @@
     </main>
     <script src="script.js"></script>
 </body>
+
 </html>
